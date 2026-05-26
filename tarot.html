@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>타로 카드 운세</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at center, #1a0533 0%, #0a0015 100%);
+      font-family: 'Segoe UI', sans-serif;
+      color: #e8d5ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #d4af37;
+      text-shadow: 0 0 20px rgba(212,175,55,0.6);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #a080c0;
+      letter-spacing: 3px;
+      margin-bottom: 40px;
+    }
+
+    .category-select {
+      margin-bottom: 36px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .category-btn {
+      padding: 10px 22px;
+      border-radius: 30px;
+      border: 1px solid #6a3fa0;
+      background: transparent;
+      color: #c0a0e0;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 1px;
+    }
+
+    .category-btn:hover, .category-btn.active {
+      background: #6a3fa0;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(106,63,160,0.6);
+    }
+
+    .cards-area {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .card-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #a080c0;
+      text-transform: uppercase;
+    }
+
+    .card {
+      width: 130px;
+      height: 220px;
+      border-radius: 14px;
+      cursor: pointer;
+      position: relative;
+      perspective: 800px;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, #2a0a4a, #1a0533);
+      border: 1px solid #6a3fa0;
+      box-shadow: 0 0 20px rgba(106,63,160,0.4);
+    }
+
+    .card-back-pattern {
+      font-size: 48px;
+      opacity: 0.6;
+    }
+
+    .card-back::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: 10px;
+    }
+
+    .card-front {
+      background: linear-gradient(160deg, #2a1a4a, #1a0a30);
+      border: 1px solid #d4af37;
+      box-shadow: 0 0 30px rgba(212,175,55,0.3);
+      transform: rotateY(180deg);
+      padding: 16px 12px;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .card-front.reversed {
+      background: linear-gradient(160deg, #3a0a1a, #200010);
+      border-color: #8b0000;
+      box-shadow: 0 0 30px rgba(139,0,0,0.3);
+    }
+
+    .card-emoji { font-size: 38px; }
+
+    .card-name {
+      font-size: 12px;
+      font-weight: bold;
+      color: #d4af37;
+      letter-spacing: 1px;
+      line-height: 1.3;
+    }
+
+    .card-front.reversed .card-name { color: #e07070; }
+
+    .card-keyword {
+      font-size: 11px;
+      color: #c0a0e0;
+      font-style: italic;
+    }
+
+    .reversed-badge {
+      font-size: 10px;
+      background: rgba(139,0,0,0.4);
+      color: #ffaaaa;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: 1px;
+    }
+
+    .draw-btn {
+      padding: 16px 48px;
+      font-size: 16px;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #6a3fa0, #8b5fd4);
+      color: white;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 24px rgba(106,63,160,0.5);
+      margin-bottom: 40px;
+    }
+
+    .draw-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(106,63,160,0.7);
+    }
+
+    .draw-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .reading-area {
+      max-width: 680px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease;
+    }
+
+    .reading-area.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reading-card {
+      background: rgba(106,63,160,0.12);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .reading-card h3 {
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: #d4af37;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .reading-card .card-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #e8d5ff;
+      margin-bottom: 10px;
+    }
+
+    .reading-card .card-title.rev { color: #e07070; }
+
+    .reading-card p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #c0a0e0;
+    }
+
+    .overall {
+      background: rgba(212,175,55,0.08);
+      border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 8px;
+    }
+
+    .overall h3 {
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: #d4af37;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .overall p {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #d4c0f0;
+      text-align: center;
+    }
+
+    .stars {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 30px;
+      opacity: 0.5;
+      letter-spacing: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars">✦ ✧ ✦ ✧ ✦</div>
+  <h1>타로 카드</h1>
+  <p class="subtitle">세 장의 카드로 보는 운세</p>
+
+  <div class="category-select">
+    <button class="category-btn active" onclick="setCategory(this,'종합')">종합운</button>
+    <button class="category-btn" onclick="setCategory(this,'연애')">연애운</button>
+    <button class="category-btn" onclick="setCategory(this,'직업')">직업운</button>
+    <button class="category-btn" onclick="setCategory(this,'금전')">금전운</button>
+  </div>
+
+  <div class="cards-area">
+    <div class="card-slot">
+      <div class="card-label">과거</div>
+      <div class="card" id="card0"><div class="card-inner"><div class="card-back"><div class="card-back-pattern">🌙</div></div><div class="card-front" id="front0"></div></div></div>
+    </div>
+    <div class="card-slot">
+      <div class="card-label">현재</div>
+      <div class="card" id="card1"><div class="card-inner"><div class="card-back"><div class="card-back-pattern">⭐</div></div><div class="card-front" id="front1"></div></div></div>
+    </div>
+    <div class="card-slot">
+      <div class="card-label">미래</div>
+      <div class="card" id="card2"><div class="card-inner"><div class="card-back"><div class="card-back-pattern">☀️</div></div><div class="card-front" id="front2"></div></div></div>
+    </div>
+  </div>
+
+  <button class="draw-btn" id="drawBtn" onclick="drawCards()">✨ 카드 뽑기</button>
+
+  <div class="reading-area" id="readingArea"></div>
+
+<script>
+  const TAROT = [
+    { name: '바보', emoji: '🃏', keyword: '새로운 시작, 자유', up: { 종합: '예상치 못한 새로운 기회가 찾아옵니다. 직관을 믿고 두려움 없이 나아가세요.', 연애: '순수하고 설레는 만남이 기다립니다. 열린 마음으로 다가오는 인연을 받아들이세요.', 직업: '새로운 프로젝트나 도전을 두려워 말고 뛰어드세요. 신선한 시각이 빛을 발합니다.', 금전: '예상치 못한 방향에서 수입이 생길 수 있습니다. 지나친 계획보다는 유연함이 필요합니다.' }, down: { 종합: '무모한 선택이 문제를 만들 수 있습니다. 신중하게 결정하고 조언을 구하세요.', 연애: '충동적인 행동이 관계를 흔들 수 있습니다. 감정에만 이끌리지 마세요.', 직업: '준비 없는 도전은 실패로 이어질 수 있습니다. 기초를 다진 후 움직이세요.', 금전: '충동 소비와 무계획한 지출을 조심하세요. 재정 계획이 시급합니다.' } },
+    { name: '마법사', emoji: '🧙', keyword: '의지, 능력, 집중', up: { 종합: '당신 안에 모든 능력이 갖춰져 있습니다. 의지를 가지고 집중하면 원하는 것을 이룰 수 있습니다.', 연애: '매력적인 에너지가 넘칩니다. 원하는 상대에게 자신 있게 다가가세요.', 직업: '탁월한 능력이 인정받을 시기입니다. 리더십을 발휘할 기회를 잡으세요.', 금전: '재능을 활용한 수익 창출이 가능합니다. 적극적인 행동이 결실을 맺습니다.' }, down: { 종합: '재능을 낭비하거나 잘못된 방향에 쏟고 있습니다. 목표를 다시 점검하세요.', 연애: '조종하거나 속이는 관계를 조심하세요. 진실성이 중요합니다.', 직업: '능력을 과시하려다 역효과가 날 수 있습니다. 실속 있는 결과를 보여주세요.', 금전: '사기나 잘못된 투자를 조심하세요. 검증되지 않은 기회는 피하세요.' } },
+    { name: '여사제', emoji: '🌙', keyword: '직관, 신비, 내면', up: { 종합: '내면의 목소리에 귀 기울일 때입니다. 표면 아래의 진실이 드러날 것입니다.', 연애: '감정을 서두르지 마세요. 상대방의 진심을 천천히 느끼며 기다리세요.', 직업: '직관과 창의력이 빛을 발합니다. 데이터보다 감각을 믿어도 좋은 때입니다.', 금전: '숨겨진 정보나 기회가 있습니다. 서두르지 말고 충분히 살펴보세요.' }, down: { 종합: '자신의 직관을 무시하고 있습니다. 내면의 신호를 외면하지 마세요.', 연애: '비밀이나 불투명한 감정이 관계를 흐리게 합니다. 솔직한 대화가 필요합니다.', 직업: '정보 부족으로 판단을 미루고 있습니다. 더 많은 것을 파악한 후 결정하세요.', 금전: '숨겨진 위험이 있습니다. 계약이나 투자 전에 꼼꼼히 확인하세요.' } },
+    { name: '황후', emoji: '👑', keyword: '풍요, 창조, 모성', up: { 종합: '풍요롭고 창조적인 에너지가 넘칩니다. 원하는 것을 현실로 만들 수 있는 좋은 시기입니다.', 연애: '따뜻하고 풍성한 사랑이 찾아옵니다. 관계가 깊어지고 편안함을 느낍니다.', 직업: '창의적인 아이디어가 성과를 냅니다. 협력과 양육의 리더십이 통하는 때입니다.', 금전: '재물운이 좋습니다. 노력한 만큼 풍성한 결실이 돌아옵니다.' }, down: { 종합: '과잉보호나 의존이 문제를 만들고 있습니다. 자립심을 키워야 할 때입니다.', 연애: '집착이나 질투가 관계를 망칠 수 있습니다. 서로의 공간을 존중하세요.', 직업: '감정이 일에 개입되어 판단력이 흐려지고 있습니다. 객관성을 유지하세요.', 금전: '과소비나 낭비를 조심하세요. 실용적인 재정 관리가 필요합니다.' } },
+    { name: '황제', emoji: '⚔️', keyword: '권위, 안정, 리더십', up: { 종합: '강한 의지와 리더십으로 상황을 통제할 수 있습니다. 구조와 규율이 성공을 만듭니다.', 연애: '안정적이고 든든한 관계가 형성됩니다. 책임감 있는 파트너를 만나거나 당신이 그 역할을 하게 됩니다.', 직업: '리더십을 발휘할 기회입니다. 체계적인 접근으로 목표를 달성하세요.', 금전: '재정적 안정과 성장을 이룰 시기입니다. 계획적인 투자가 빛을 발합니다.' }, down: { 종합: '과도한 통제욕이나 권위주의가 주변과 갈등을 만들고 있습니다.', 연애: '지배적이거나 고집스러운 태도가 관계를 경직시킵니다. 유연함이 필요합니다.', 직업: '경직된 사고가 발전을 막고 있습니다. 새로운 방법을 받아들이세요.', 금전: '재정적 고집이 손실을 야기할 수 있습니다. 전문가의 조언을 구하세요.' } },
+    { name: '태양', emoji: '☀️', keyword: '성공, 행복, 활력', up: { 종합: '밝고 긍정적인 에너지가 넘칩니다. 기쁨과 성공이 가득한 시기가 찾아옵니다.', 연애: '행복하고 활기찬 사랑이 펼쳐집니다. 서로에게 빛이 되는 관계를 만끽하세요.', 직업: '노력의 결실이 빛납니다. 인정받고 성과가 드러나는 최고의 시기입니다.', 금전: '재물운이 매우 좋습니다. 투자와 사업 모두 밝은 결과를 기대할 수 있습니다.' }, down: { 종합: '과도한 낙관이 현실을 외면하게 합니다. 균형 잡힌 시각이 필요합니다.', 연애: '허영심이나 과시욕이 관계에 영향을 미칩니다. 진실한 감정에 집중하세요.', 직업: '자만심이 실수를 만들 수 있습니다. 겸손하게 기본에 충실하세요.', 금전: '무모한 낙관으로 인한 재정 실수를 조심하세요. 현실적인 계획이 필요합니다.' } },
+    { name: '달', emoji: '🌕', keyword: '환상, 불안, 잠재의식', up: { 종합: '명확하지 않은 상황 속에 있습니다. 불안을 인정하고 천천히 진실을 찾아가세요.', 연애: '감정이 복잡하게 얽혀있습니다. 상대방의 진심을 파악하기 어려운 시기입니다.', 직업: '방향이 불투명하게 느껴질 수 있습니다. 당장 큰 결정보다는 관찰이 우선입니다.', 금전: '재정 상황이 불분명합니다. 충동적인 결정을 피하고 정보를 더 모으세요.' }, down: { 종합: '혼란과 두려움이 걷히고 있습니다. 진실이 점점 명확해질 것입니다.', 연애: '오해가 풀리고 관계가 명확해집니다. 솔직한 대화로 안개를 걷어내세요.', 직업: '막혔던 상황이 해결되기 시작합니다. 끈기 있게 버텨온 노력이 빛납니다.', 금전: '불투명했던 재정 문제가 해소됩니다. 차분히 정리하면 나아집니다.' } },
+    { name: '별', emoji: '⭐', keyword: '희망, 영감, 치유', up: { 종합: '희망과 치유의 에너지가 흐릅니다. 상처가 회복되고 새로운 영감이 찾아옵니다.', 연애: '상처를 치유하고 새로운 사랑을 받아들일 준비가 됩니다. 아름다운 인연이 다가옵니다.', 직업: '영감과 창의력이 넘치는 시기입니다. 꿈꾸던 목표를 향해 나아갈 에너지가 생깁니다.', 금전: '서서히 안정을 찾아가고 있습니다. 긍정적인 변화가 재정에도 영향을 미칩니다.' }, down: { 종합: '희망을 잃고 무기력해져 있습니다. 작은 기쁨에서 다시 에너지를 찾으세요.', 연애: '실망감과 기대의 불일치로 지쳐있습니다. 자신을 먼저 돌보는 시간이 필요합니다.', 직업: '의욕이 저하되어 있습니다. 작은 성취부터 쌓아 자신감을 회복하세요.', 금전: '막연한 기대보다는 현실적인 계획이 필요합니다. 꼼꼼한 관리가 중요합니다.' } },
+    { name: '심판', emoji: '🔔', keyword: '부활, 변화, 각성', up: { 종합: '중요한 각성과 변화의 순간입니다. 과거를 용서하고 새로운 나로 거듭날 기회입니다.', 연애: '관계의 전환점이 찾아옵니다. 솔직한 대화와 결단이 필요한 시기입니다.', 직업: '커리어의 큰 전환점이 옵니다. 중요한 기회나 결정이 기다립니다.', 금전: '재정적으로 새로운 국면을 맞이합니다. 과거의 실수를 청산하고 새로 시작하세요.' }, down: { 종합: '변화를 두려워하며 과거에 집착하고 있습니다. 이제는 앞으로 나아갈 때입니다.', 연애: '관계의 문제를 회피하고 있습니다. 직면하지 않으면 더 깊어집니다.', 직업: '중요한 기회를 놓치고 있습니다. 결단을 미루지 마세요.', 금전: '재정 문제를 미루고 있습니다. 지금 당장 직면하고 해결하는 것이 최선입니다.' } },
+    { name: '세계', emoji: '🌍', keyword: '완성, 성취, 통합', up: { 종합: '한 사이클이 완성됩니다. 노력의 결실을 맺고 성취감을 느끼는 최고의 시기입니다.', 연애: '관계가 깊고 완전한 단계에 이릅니다. 안정된 사랑 속에 행복을 느낍니다.', 직업: '목표를 달성하고 완성도 높은 결과물을 냅니다. 주변의 인정과 칭찬이 따릅니다.', 금전: '재정적 풍요와 안정을 이룹니다. 목표했던 금전적 성취를 이루는 시기입니다.' }, down: { 종합: '완성을 앞두고 마무리를 못 짓고 있습니다. 끝을 맺는 용기가 필요합니다.', 연애: '관계의 발전이 정체되어 있습니다. 다음 단계로 나아갈 결단이 필요합니다.', 직업: '거의 다 왔지만 마지막이 아쉽습니다. 마무리에 집중하세요.', 금전: '성공이 눈앞에 있는데 포기하려 하고 있습니다. 조금만 더 버티세요.' } },
+    { name: '힘', emoji: '🦁', keyword: '용기, 인내, 내면의 힘', up: { 종합: '내면의 힘으로 어떤 어려움도 극복할 수 있습니다. 부드럽지만 강한 의지를 발휘하세요.', 연애: '인내와 이해로 관계의 어려움을 극복합니다. 진정한 사랑은 흔들리지 않습니다.', 직업: '어려운 상황도 침착하게 해결할 능력이 있습니다. 끈기 있게 밀고 나가세요.', 금전: '위기를 내면의 힘으로 극복합니다. 포기하지 않으면 반드시 결실이 옵니다.' }, down: { 종합: '두려움과 자기 의심이 당신의 힘을 약하게 만들고 있습니다.', 연애: '자신감 부족이 관계에서 자신을 작게 만들고 있습니다. 자신을 믿으세요.', 직업: '도전을 피하고 안전지대에 머물고 있습니다. 용기를 내어 나아가세요.', 금전: '재정 위기 앞에서 소극적이 되지 마세요. 적극적인 대처가 필요합니다.' } },
+    { name: '은둔자', emoji: '🕯️', keyword: '고독, 내성, 지혜', up: { 종합: '혼자만의 시간이 필요합니다. 내면을 들여다보고 진정한 지혜를 얻으세요.', 연애: '혼자 있는 시간이 필요한 시기입니다. 자신을 충분히 알아야 좋은 관계를 만들 수 있습니다.', 직업: '깊은 사색과 연구가 필요합니다. 서두르지 말고 충분히 준비하세요.', 금전: '신중하고 보수적인 접근이 필요합니다. 조용히 기반을 다지는 시기입니다.' }, down: { 종합: '지나친 고독이 고립으로 이어지고 있습니다. 주변과 연결하는 것이 필요합니다.', 연애: '너무 벽을 높이 쌓고 있습니다. 마음을 열고 다가오는 사람을 받아들이세요.', 직업: '혼자 모든 것을 해결하려는 태도가 비효율을 만듭니다. 협력하세요.', 금전: '지나친 소극성이 기회를 놓치게 만듭니다. 때로는 과감한 행동도 필요합니다.' } },
+  ];
+
+  let category = '종합';
+  let drawn = [];
+
+  function setCategory(btn, cat) {
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    category = cat;
+  }
+
+  function drawCards() {
+    const btn = document.getElementById('drawBtn');
+    btn.disabled = true;
+
+    // reset
+    for (let i = 0; i < 3; i++) {
+      document.getElementById('card' + i).classList.remove('flipped');
+    }
+    document.getElementById('readingArea').classList.remove('visible');
+    document.getElementById('readingArea').innerHTML = '';
+
+    // pick 3 unique
+    const shuffled = [...TAROT].sort(() => Math.random() - 0.5);
+    drawn = shuffled.slice(0, 3).map(card => ({
+      ...card,
+      reversed: Math.random() < 0.35
+    }));
+
+    const positions = ['과거', '현재', '미래'];
+    for (let i = 0; i < 3; i++) {
+      const front = document.getElementById('front' + i);
+      const card = drawn[i];
+      front.className = 'card-front' + (card.reversed ? ' reversed' : '');
+      front.innerHTML = `
+        <div class="card-emoji">${card.emoji}</div>
+        <div class="card-name">${card.name}</div>
+        <div class="card-keyword">${card.keyword}</div>
+        ${card.reversed ? '<div class="reversed-badge">역방향</div>' : ''}
+      `;
+    }
+
+    // flip with delay
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        document.getElementById('card' + i).classList.add('flipped');
+        if (i === 2) {
+          setTimeout(() => showReading(positions), 600);
+        }
+      }, i * 500 + 400);
+    }
+  }
+
+  function showReading(positions) {
+    const area = document.getElementById('readingArea');
+    let html = '';
+
+    drawn.forEach((card, i) => {
+      const meaning = card.reversed ? card.down[category] : card.up[category];
+      html += `
+        <div class="reading-card">
+          <h3>${positions[i]}</h3>
+          <div class="card-title ${card.reversed ? 'rev' : ''}">${card.emoji} ${card.name} ${card.reversed ? '(역방향)' : ''}</div>
+          <p>${meaning}</p>
+        </div>
+      `;
+    });
+
+    // overall reading
+    const overallMessages = {
+      '종합': overallReading(),
+      '연애': overallReading(),
+      '직업': overallReading(),
+      '금전': overallReading(),
+    };
+
+    html += `<div class="overall"><h3>✨ 종합 메시지</h3><p>${overallMessages[category]}</p></div>`;
+
+    area.innerHTML = html;
+    setTimeout(() => area.classList.add('visible'), 50);
+    document.getElementById('drawBtn').disabled = false;
+    document.getElementById('drawBtn').textContent = '🔮 다시 뽑기';
+  }
+
+  function overallReading() {
+    const positiveCount = drawn.filter(c => !c.reversed).length;
+    const messages = [
+      ['세 장 모두 역방향으로 나타났습니다. 지금은 행동보다 내면을 돌아보고 성찰하는 시간이 필요합니다. 무리한 전진보다는 잠시 멈춰 스스로를 재정비하세요.', '내면의 변화가 필요한 시기입니다. 어려움 속에서도 포기하지 않는 인내가 결국 빛을 발할 것입니다.', '한 장의 밝은 카드가 있습니다. 작은 희망의 불씨를 키워나가면 점차 상황이 나아질 것입니다.'],
+      ['긍정적인 에너지가 흐르고 있습니다. 노력해온 것들이 서서히 결실을 맺을 것입니다. 자신을 믿고 나아가세요.', '두 장의 밝은 카드가 당신을 응원합니다. 어려움이 있더라도 전체적인 흐름은 좋은 방향으로 향하고 있습니다.', '세 장 모두 밝은 에너지를 전합니다. 지금이 바로 당신에게 최고의 시기입니다. 자신감을 갖고 원하는 것을 향해 힘차게 나아가세요!']
+    ];
+    if (positiveCount === 0) return messages[0][0];
+    if (positiveCount === 1) return messages[0][2];
+    if (positiveCount === 2) return messages[1][1];
+    return messages[1][2];
+  }
+</script>
+</body>
+</html>

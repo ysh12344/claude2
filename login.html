@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .login-box {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 40px 36px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      width: 340px;
+    }
+
+    h1 {
+      color: #e2e8f0;
+      font-size: 1.6rem;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f3460;
+      border: 1px solid #1e4a8a;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #4f8ef7;
+    }
+
+    input::placeholder {
+      color: #475569;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      background: #4f8ef7;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-login:hover {
+      background: #3b7de8;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.83rem;
+      margin-top: 12px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .welcome {
+      display: none;
+      text-align: center;
+      color: #e2e8f0;
+    }
+
+    .welcome h2 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .btn-logout {
+      padding: 10px 24px;
+      background: transparent;
+      border: 1px solid #4f8ef7;
+      border-radius: 10px;
+      color: #4f8ef7;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: #4f8ef7;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div id="loginForm">
+      <h1>로그인</h1>
+      <div class="form-group">
+        <label for="username">아이디</label>
+        <input type="text" id="username" placeholder="아이디를 입력하세요" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password">
+      </div>
+      <button class="btn-login" onclick="login()">로그인</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <div class="welcome" id="welcomeScreen">
+      <h2 id="welcomeText"></h2>
+      <p>로그인에 성공했습니다.</p>
+      <button class="btn-logout" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+
+  <script>
+    // 테스트용 계정 (실제 서비스에서는 서버에서 인증)
+    const ACCOUNTS = {
+      admin: '1234',
+      user: 'pass'
+    };
+
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const errorMsg = document.getElementById('errorMsg');
+    const loginForm = document.getElementById('loginForm');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const welcomeText = document.getElementById('welcomeText');
+
+    // 엔터키로 로그인
+    [usernameInput, passwordInput].forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') login();
+      });
+    });
+
+    function login() {
+      const id = usernameInput.value.trim();
+      const pw = passwordInput.value;
+
+      if (!id || !pw) {
+        showError('아이디와 비밀번호를 모두 입력하세요.');
+        return;
+      }
+
+      if (ACCOUNTS[id] && ACCOUNTS[id] === pw) {
+        sessionStorage.setItem('loggedInUser', id);
+        showWelcome(id);
+      } else {
+        showError('아이디 또는 비밀번호가 올바르지 않습니다.');
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('loggedInUser');
+      loginForm.style.display = 'block';
+      welcomeScreen.style.display = 'none';
+      usernameInput.value = '';
+      passwordInput.value = '';
+      errorMsg.textContent = '';
+      usernameInput.focus();
+    }
+
+    function showWelcome(id) {
+      loginForm.style.display = 'none';
+      welcomeScreen.style.display = 'block';
+      welcomeText.textContent = `환영합니다, ${id}님!`;
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+    }
+
+    // 세션 유지 확인
+    const saved = sessionStorage.getItem('loggedInUser');
+    if (saved) showWelcome(saved);
+  </script>
+</body>
+</html>
